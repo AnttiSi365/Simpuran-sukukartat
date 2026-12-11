@@ -141,7 +141,7 @@ details li { margin-bottom: 6px; }
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><label><input type="checkbox" id="on-pellot" checked><span><span class="name">2. Peltojen omistajat</span><span class="hint">42 lohkoa, numero = pitäjänkartan yläindeksi</span></span></label></div>
+        <div class="card-head"><label><input type="checkbox" id="on-pellot" checked><span><span class="name">2. Peltojen omistajat</span><span class="hint">44 lohkoa, numero = pitäjänkartan yläindeksi</span></span></label></div>
         <div class="legend" id="leg-pellot"></div>
       </div>
       <div class="card">
@@ -245,7 +245,8 @@ details li { margin-bottom: 6px; }
   /* ---------- fields ---------- */
   const FAM = [
     ['Simpura', 'var(--simpura)', '#a93226'], ['Lamberg', 'var(--lamberg)', '#d4760a'],
-    ['Kinanen', 'var(--kinanen)', '#1f5f99'], ['Uimonen', 'var(--uimonen)', '#2e8b57'], ['Kapanen', 'var(--kapanen)', '#7b4fa0']
+    ['Kinanen', 'var(--kinanen)', '#1f5f99'], ['Uimonen', 'var(--uimonen)', '#2e8b57'], ['Kapanen', 'var(--kapanen)', '#7b4fa0'],
+    ['Salimäki', '', '#8a6d3b']
   ];
   const famOf = o => FAM.find(f => o.includes(f[0])) || ['Muu', '', '#555'];
   const pellot = L.layerGroup();
@@ -256,15 +257,15 @@ details li { margin-bottom: 6px; }
       const p = f.properties;
       const peri = /periytetty/.test(p.vuosi_lahde || '');
       l.bindPopup(`<div class="pop"><h3>${esc(p.omistaja)}</h3>
-        <p>Yläindeksi (nro): <b>${esc(p.nro)}</b> · lohko ${esc(p.lohko)}</p>
-        <p>Muodostusvuosi: <b>${esc(p.vuosi)}</b>${peri ? ' <span class="unc">?</span> (periytetty taulukon ylemmältä riviltä)' : ' (taulukossa)'}</p>
+        <p>Yläindeksi (nro): <b>${p.nro == null ? 'ei numeroa' : esc(p.nro)}</b> · lohko ${esc(p.lohko)}</p>
+        <p>Muodostusvuosi: ${p.vuosi == null ? '<span class="unc">ei tiedossa</span>' : `<b>${esc(p.vuosi)}</b>${peri ? ' <span class="unc">?</span> (periytetty taulukon ylemmältä riviltä)' : ' (taulukossa)'}`}</p>
         <p>Pinta-ala: ${fmtHa(p.ala_ha)} ha (laskettu)</p>
         ${p.huomio ? `<p>Huomio: ${esc(p.huomio)}</p>` : ''}
         <p class="src">Lähde: Omistajat.ods (nro → omistaja); yläindeksi tarkistettu pitäjänkartasta 1943.</p></div>`);
       l.on('mouseover', () => l.setStyle({ weight: 3.5, fillOpacity: 0.4 }));
       l.on('mouseout', () => l.setStyle({ weight: 2, fillOpacity: 0.22 }));
       pellot.addLayer(l);
-      nroLabels.addLayer(L.marker([p.ly, p.lx], { interactive: false, keyboard: false,
+      if (p.nro != null) nroLabels.addLayer(L.marker([p.ly, p.lx], { interactive: false, keyboard: false,
         icon: L.divIcon({ className: '', html: `<span class="nro-label">${esc(p.nro)}</span>`, iconSize: [0, 0] }) }));
     }
   });
@@ -274,7 +275,7 @@ details li { margin-bottom: 6px; }
   FAM.forEach(([n, , c]) => {
     const list = Object.keys(owners).filter(o => o.includes(n)).sort((a, b) => owners[a][0] - owners[b][0]);
     if (!list.length) return;
-    leg.insertAdjacentHTML('beforeend', `<span class="sw" style="--sw:${c}"></span><span><b>${n}</b>: ${list.map(o => `${esc(o)} (${owners[o].join(', ')})`).join('; ')}</span>`);
+    leg.insertAdjacentHTML('beforeend', `<span class="sw" style="--sw:${c}"></span><span><b>${n}</b>: ${list.map(o => `${esc(o)}${owners[o].some(v => v != null) ? ` (${owners[o].filter(v => v != null).join(', ')})` : ''}`).join('; ')}</span>`);
   });
 
   /* ---------- houses ---------- */
